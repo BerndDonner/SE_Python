@@ -21,6 +21,15 @@
       pythonDev = nixos-config.lib.mkPythonDevShell;
     in
     {
+      apps.${system}.smoke-test = nixos-config.lib.mkSmokeTest {
+        inherit pkgs;
+        command = [ "bash" "-ec" ''
+          python -c 'import debugpy, pygame; surface = pygame.Surface((8, 8)); surface.fill((10, 20, 30)); assert surface.get_at((0, 0))[:3] == (10, 20, 30); print(pygame.version.ver)'
+          black --version
+          isort --version
+        '' ];
+      };
+
       devShells.${system}.default = pythonDev {
         inherit pkgs;
         inputs = { inherit nixos-config nixpkgs; };
